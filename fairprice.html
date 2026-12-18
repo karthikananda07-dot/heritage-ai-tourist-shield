@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020617">
+  <title>Heritage AI - Souvenir Fair-Price Audit &amp; Bargain Shield</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/common.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Outfit', 'system-ui', 'sans-serif'],
+              display: ['Space Grotesk', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .gauge-bar {
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-emerald-500 selection:text-slate-950">
+
+  <header class="sticky top-0 z-50 glass-panel border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-indigo-600 flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg shadow-emerald-500/20">
+          🛡️
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-emerald-300 via-teal-300 to-indigo-300 bg-clip-text text-transparent">Heritage AI</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            🟢 Local Market Price Index Active
+          </span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+        <a href="index.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-amber-400 transition flex items-center space-x-1.5">
+          <span>🏛️</span> <span>3D Time Machine</span>
+        </a>
+        <a href="translator.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-amber-400 transition flex items-center space-x-1.5">
+          <span>📜</span> <span>Script OCR</span>
+        </a>
+        <a href="fairprice.html" class="px-3 py-2 rounded-lg text-sm font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1.5">
+          <span>🛡️</span> <span>Bargain Shield</span>
+        </a>
+        <a href="audio.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-indigo-400 transition flex items-center space-x-1.5">
+          <span>🔊</span> <span>Spatial Audio</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center space-x-2">
+        <button id="simulateScanBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+          🎯 Simulate Trap Scan
+        </button>
+      </div>
+    </div>
+
+    <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 glass-panel border-t border-slate-800 px-2 py-2 flex justify-around items-center">
+      <a href="index.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-amber-300">
+        <span class="text-xl">🏛️</span>
+        <span class="text-[10px] font-medium">3D AR</span>
+      </a>
+      <a href="translator.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-amber-300">
+        <span class="text-xl">📜</span>
+        <span class="text-[10px] font-medium">OCR</span>
+      </a>
+      <a href="fairprice.html" class="flex flex-col items-center p-1 text-emerald-400">
+        <span class="text-xl">🛡️</span>
+        <span class="text-[10px] font-medium">Fair-Price</span>
+      </a>
+      <a href="audio.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-indigo-300">
+        <span class="text-xl">🔊</span>
+        <span class="text-[10px] font-medium">Audio</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <div class="lg:col-span-6 flex flex-col space-y-4">
+      <div class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold font-display text-slate-100 flex items-center space-x-2">
+            <span>📷</span> <span>Souvenir Item Audit Scanner</span>
+          </h2>
+          <span id="camStatusBadge" class="text-[11px] font-mono text-amber-300">Simulator Standby</span>
+        </div>
+
+        <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+          <video id="cameraVideo" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover"></video>
+
+          <div id="scannerPlaceholder" class="text-center px-4 pointer-events-none">
+            <div class="text-3xl mb-1">🏺</div>
+            <p class="text-xs text-slate-400">Point camera at handicraft or pick an item below</p>
+          </div>
+
+          <div class="absolute inset-4 border border-dashed border-emerald-500/50 rounded-lg pointer-events-none flex items-center justify-center">
+            <span class="px-3 py-1 bg-slate-900/80 text-emerald-300 text-xs font-mono rounded-full border border-emerald-500/30">
+              [SCAN SOUVENIR ITEM]
+            </span>
+          </div>
+
+          <div class="absolute top-2 right-2 text-[10px] font-mono bg-slate-900/90 text-emerald-400 px-2 py-0.5 rounded border border-slate-700">
+            Offline Material Analyzer
+          </div>
+        </div>
+
+        <div>
+          <label for="souvenirSelect" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Select Souvenir Type</label>
+          <select id="souvenirSelect" class="w-full bg-slate-900 border border-slate-700 text-emerald-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </select>
+        </div>
+
+        <div>
+          <label for="materialSelect" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Material &amp; Craftsmanship Grade</label>
+          <select id="materialSelect" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </select>
+        </div>
+
+        <div>
+          <label for="quotedPriceInput" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Vendor's Quoted Price (₹ INR)</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3 text-lg font-bold text-amber-400">₹</span>
+            <input type="number" id="quotedPriceInput" value="2800" min="0" step="50" class="w-full bg-slate-900 border border-slate-700 text-amber-300 font-bold text-xl rounded-xl pl-8 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+        </div>
+
+        <button id="runAuditBtn" type="button" class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 text-slate-950 font-bold text-sm shadow-xl shadow-emerald-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center space-x-2">
+          <span>⚡</span> <span>Run Instant Fair-Price Audit</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 flex flex-col space-y-4">
+      <div class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-bold font-display text-slate-100">Audit Verdict &amp; Fair Range</h2>
+            <p id="itemCategoryText" class="text-xs text-slate-400">Stone Sculpture • Handcrafted</p>
+          </div>
+          <div id="scamRiskBadge" class="px-3 py-1 rounded-full text-xs font-bold font-mono bg-rose-500/20 text-rose-400 border border-rose-500/30">
+            🚨 Severe Overcharge
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-center">
+            <span class="text-xs text-slate-400 font-semibold block">Local Fair Baseline</span>
+            <span id="fairRangeText" class="text-lg sm:text-xl font-bold text-emerald-400 font-mono">₹450 - ₹850</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-center">
+            <span class="text-xs text-slate-400 font-semibold block">Vendor Quote</span>
+            <span id="vendorQuoteText" class="text-lg sm:text-xl font-bold text-amber-400 font-mono">₹2,800</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+            <span>Fair Value</span>
+            <span>Moderate Markup</span>
+            <span class="text-rose-400 font-bold">Tourist Trap</span>
+          </div>
+          <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
+            <div id="riskGaugeBar" class="gauge-bar h-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500" style="width: 85%;"></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs text-slate-300 font-semibold">Recommended Starting Counter-Offer:</span>
+            <div id="counterOfferText" class="text-base sm:text-lg font-bold text-emerald-400 font-mono">Start at ₹600</div>
+          </div>
+          <span class="text-2xl">🤝</span>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Estimated Fair Cost Breakdown</h3>
+          <div class="space-y-1.5 text-xs text-slate-300">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Raw Material &amp; Craft Inputs:</span>
+              <span id="matCostText" class="font-mono text-slate-200">₹0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Artisan Hand-Carving Labor:</span>
+              <span id="laborCostText" class="font-mono text-slate-200">₹0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Fair Vendor Margin (20%):</span>
+              <span id="profitCostText" class="font-mono text-slate-200">₹0</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-800 pt-1 text-rose-400 font-semibold">
+              <span>Unjustified Markup Above Fair Ceiling:</span>
+              <span id="markupCostText" class="font-mono">₹0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between">
+          <span>🗣️ Native Regional Bargaining Script</span>
+          <span class="text-[10px] text-slate-400">Audio Speech Assistant</span>
+        </h3>
+        <div id="phrasesContainer" class="space-y-2"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let database = null;
+      let selectedItem = null;
+      let webcamStream = null;
+
+      async function init() {
+        HeritageApp.registerServiceWorker();
+        database = await HeritageApp.loadDatabase();
+        setupUI();
+        await setupCamera();
+      }
+
+      function setupUI() {
+        const select = document.getElementById('souvenirSelect');
+        select.innerHTML = '';
+        database.souvenirs.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.name;
+          select.appendChild(opt);
+        });
+
+        selectedItem = database.souvenirs[0];
+        document.getElementById('quotedPriceInput').value = selectedItem.tourist_trap_price;
+
+        select.addEventListener('change', (e) => {
+          selectedItem = database.souvenirs.find((i) => i.id === e.target.value) || database.souvenirs[0];
+          document.getElementById('quotedPriceInput').value = selectedItem.tourist_trap_price;
+          updateMaterialOptions();
+          runPriceAudit();
+        });
+
+        document.getElementById('materialSelect').addEventListener('change', runPriceAudit);
+        document.getElementById('quotedPriceInput').addEventListener('input', runPriceAudit);
+        document.getElementById('runAuditBtn').addEventListener('click', () => {
+          runPriceAudit();
+          HeritageApp.showToast('Fair-price market audit updated.', 'info');
+        });
+        document.getElementById('simulateScanBtn').addEventListener('click', simulateScan);
+
+        updateMaterialOptions();
+        runPriceAudit();
+      }
+
+      async function setupCamera() {
+        const video = document.getElementById('cameraVideo');
+        const badge = document.getElementById('camStatusBadge');
+        const placeholder = document.getElementById('scannerPlaceholder');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          badge.textContent = 'Simulation Mode';
+          return;
+        }
+        try {
+          webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          video.srcObject = webcamStream;
+          placeholder.classList.add('hidden');
+          badge.textContent = '📷 Live Camera';
+          badge.className = 'text-[11px] font-mono text-emerald-400';
+        } catch (err) {
+          badge.textContent = 'Simulation Mode';
+        }
+      }
+
+      function simulateScan() {
+        if (!database || !database.souvenirs.length) return;
+        const idx = Math.floor(Math.random() * database.souvenirs.length);
+        selectedItem = database.souvenirs[idx];
+        document.getElementById('souvenirSelect').value = selectedItem.id;
+        updateMaterialOptions();
+        document.getElementById('quotedPriceInput').value = selectedItem.tourist_trap_price;
+        runPriceAudit();
+        HeritageApp.showToast(`Simulated scan: ${selectedItem.name}`, 'success');
+      }
+
+      function updateMaterialOptions() {
+        const matSelect = document.getElementById('materialSelect');
+        matSelect.innerHTML = '';
+        if (!selectedItem || !selectedItem.material_variants) return;
+
+        Object.keys(selectedItem.material_variants).forEach((key) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = key;
+          matSelect.appendChild(opt);
+        });
+      }
+
+      function runPriceAudit() {
+        if (!selectedItem) return;
+
+        const matKey = document.getElementById('materialSelect').value;
+        const rawQuoted = parseFloat(document.getElementById('quotedPriceInput').value);
+        const quoted = Number.isFinite(rawQuoted) && rawQuoted >= 0 ? rawQuoted : 0;
+
+        let minFair = selectedItem.typical_fair_min;
+        let maxFair = selectedItem.typical_fair_max;
+
+        if (selectedItem.material_variants && selectedItem.material_variants[matKey]) {
+          minFair = selectedItem.material_variants[matKey].min;
+          maxFair = selectedItem.material_variants[matKey].max;
+        }
+
+        document.getElementById('itemCategoryText').textContent = `${selectedItem.category} • ${matKey || 'Standard'}`;
+        document.getElementById('fairRangeText').textContent = `₹${minFair.toLocaleString()} - ₹${maxFair.toLocaleString()}`;
+        document.getElementById('vendorQuoteText').textContent = `₹${quoted.toLocaleString()}`;
+
+        const avgFair = Math.max(1, (minFair + maxFair) / 2);
+        const markupRatio = (quoted - avgFair) / avgFair;
+
+        const riskBadge = document.getElementById('scamRiskBadge');
+        const gaugeBar = document.getElementById('riskGaugeBar');
+
+        const riskPct = Math.min(100, Math.max(6, (quoted / (maxFair * 2.4)) * 100));
+        gaugeBar.style.width = `${riskPct}%`;
+
+        if (quoted === 0) {
+          riskBadge.textContent = 'ℹ️ Enter Vendor Quote';
+          riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold font-mono bg-slate-800 text-slate-300 border border-slate-700';
+        } else if (quoted <= maxFair) {
+          riskBadge.textContent = '🟢 Fair Market Price (Good Deal)';
+          riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        } else if (markupRatio <= 0.8) {
+          riskBadge.textContent = `⚠️ Mild Markup (+${Math.round(markupRatio * 100)}% vs Avg)`;
+          riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold font-mono bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        } else {
+          riskBadge.textContent = `🚨 Severe Overcharge (+${Math.round(markupRatio * 100)}% Trap)`;
+          riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold font-mono bg-rose-500/20 text-rose-400 border border-rose-500/30';
+        }
+
+        const counterOffer = Math.round(minFair + (maxFair - minFair) * 0.25);
+        document.getElementById('counterOfferText').textContent = `Offer ₹${counterOffer.toLocaleString()} (Walkaway limit: ₹${maxFair.toLocaleString()})`;
+
+        const matEst = Math.round(avgFair * 0.35);
+        const laborEst = Math.round(avgFair * 0.45);
+        const profitEst = Math.round(avgFair - matEst - laborEst);
+        const unjustMarkup = Math.max(0, Math.round(quoted - maxFair));
+
+        document.getElementById('matCostText').textContent = `₹${matEst.toLocaleString()}`;
+        document.getElementById('laborCostText').textContent = `₹${laborEst.toLocaleString()}`;
+        document.getElementById('profitCostText').textContent = `₹${profitEst.toLocaleString()}`;
+        document.getElementById('markupCostText').textContent = `₹${unjustMarkup.toLocaleString()}`;
+
+        renderBargainPhrases(selectedItem.bargain_phrases || []);
+      }
+
+      function renderBargainPhrases(phrases) {
+        const container = document.getElementById('phrasesContainer');
+        container.innerHTML = '';
+
+        if (phrases.length === 0) {
+          container.innerHTML = '<div class="text-xs text-slate-400">No bargaining phrases available.</div>';
+          return;
+        }
+
+        phrases.forEach((p) => {
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between space-x-3';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center space-x-2">
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">${p.language}</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-100 mt-1 break-words">${p.native}</div>
+              <div class="text-xs text-slate-400 italic">${p.translation}</div>
+            </div>
+            <button type="button" class="audio-play-btn p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/40 border border-emerald-500/30 transition text-sm shrink-0" title="Play Pronunciation">
+              🔊
+            </button>
+          `;
+
+          card.querySelector('.audio-play-btn').addEventListener('click', () => {
+            HeritageApp.speakText(p.native, 0.9);
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      window.addEventListener('beforeunload', () => {
+        HeritageApp.stopMediaStream(webcamStream);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

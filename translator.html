@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020617">
+  <title>Heritage AI - Live Camera OCR &amp; Scripture Translator</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/common.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Outfit', 'system-ui', 'sans-serif'],
+              display: ['Space Grotesk', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .laser-beam {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0) 0%, rgba(239, 68, 68, 0.9) 50%, rgba(239, 68, 68, 0) 100%);
+      animation: scanLaser 2.2s ease-in-out infinite;
+    }
+    @keyframes scanLaser {
+      0% { top: 0%; opacity: 0.3; }
+      50% { top: 90%; opacity: 1; }
+      100% { top: 0%; opacity: 0.3; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+  <header class="sticky top-0 z-50 glass-panel border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-amber-400 to-indigo-600 flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg shadow-amber-500/20">
+          📜
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-amber-300 via-emerald-300 to-indigo-300 bg-clip-text text-transparent">Heritage AI</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            🟢 OCR Engine Pre-cached
+          </span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+        <a href="index.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-amber-400 transition flex items-center space-x-1.5">
+          <span>🏛️</span> <span>3D Time Machine</span>
+        </a>
+        <a href="translator.html" class="px-3 py-2 rounded-lg text-sm font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center space-x-1.5">
+          <span>📜</span> <span>Script OCR</span>
+        </a>
+        <a href="fairprice.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-emerald-400 transition flex items-center space-x-1.5">
+          <span>🛡️</span> <span>Bargain Shield</span>
+        </a>
+        <a href="audio.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-indigo-400 transition flex items-center space-x-1.5">
+          <span>🔊</span> <span>Spatial Audio</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center space-x-2">
+        <button id="viewLogbookBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-amber-300 border border-slate-700 hover:bg-slate-700 transition flex items-center space-x-1">
+          <span>📖 Saved Logbook</span>
+          <span id="logCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 glass-panel border-t border-slate-800 px-2 py-2 flex justify-around items-center">
+      <a href="index.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-amber-300">
+        <span class="text-xl">🏛️</span>
+        <span class="text-[10px] font-medium">3D AR</span>
+      </a>
+      <a href="translator.html" class="flex flex-col items-center p-1 text-amber-400">
+        <span class="text-xl">📜</span>
+        <span class="text-[10px] font-medium">OCR</span>
+      </a>
+      <a href="fairprice.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-emerald-300">
+        <span class="text-xl">🛡️</span>
+        <span class="text-[10px] font-medium">Fair-Price</span>
+      </a>
+      <a href="audio.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-indigo-300">
+        <span class="text-xl">🔊</span>
+        <span class="text-[10px] font-medium">Audio</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <div class="lg:col-span-7 flex flex-col space-y-4">
+      <div class="glass-panel p-4 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div class="w-full sm:w-[52%]">
+          <label for="inscriptionSelect" class="block text-xs uppercase tracking-wider font-semibold text-slate-400 mb-1">Select Inscription Sample</label>
+          <select id="inscriptionSelect" class="w-full bg-slate-900 border border-slate-700 text-amber-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </select>
+        </div>
+
+        <div class="w-full sm:w-[42%]">
+          <label for="targetLangSelect" class="block text-xs uppercase tracking-wider font-semibold text-slate-400 mb-1">Target Language</label>
+          <select id="targetLangSelect" class="w-full bg-slate-900 border border-slate-700 text-emerald-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="English" selected>English</option>
+            <option value="Hindi">Hindi (हिंदी)</option>
+            <option value="Tamil">Tamil (தமிழ்)</option>
+            <option value="Telugu">Telugu (తెలుగు)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="relative w-full aspect-[4/3] bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center group">
+        <video id="webcamVideo" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover z-0"></video>
+
+        <canvas id="ocrCanvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+
+        <div id="viewfinderOverlay" class="absolute inset-6 sm:inset-12 z-20 pointer-events-none border border-amber-500/40 rounded-2xl flex flex-col justify-between p-4">
+          <div id="laserBeam" class="laser-beam absolute left-0 right-0 h-1"></div>
+
+          <div class="flex justify-between">
+            <div class="w-6 h-6 border-t-2 border-l-2 border-amber-400"></div>
+            <div class="w-6 h-6 border-t-2 border-r-2 border-amber-400"></div>
+          </div>
+          <div class="text-center">
+            <span class="px-3 py-1 bg-slate-900/80 text-amber-300 text-xs font-mono rounded-full border border-amber-500/30">
+              ALIGN ANCIENT INSCRIPTION HERE
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <div class="w-6 h-6 border-b-2 border-l-2 border-amber-400"></div>
+            <div class="w-6 h-6 border-b-2 border-r-2 border-amber-400"></div>
+          </div>
+        </div>
+
+        <div class="absolute top-3 left-3 z-30 flex items-center space-x-2">
+          <span id="camBadge" class="px-2 py-1 rounded bg-slate-900/90 text-[11px] font-mono text-amber-400 border border-slate-700">
+            📷 Initializing Viewfinder...
+          </span>
+        </div>
+
+        <div class="absolute bottom-3 right-3 z-30 flex items-center space-x-2">
+          <button id="clearUploadBtn" type="button" class="hidden px-2.5 py-1.5 bg-slate-900/90 hover:bg-slate-800 text-rose-300 text-xs font-semibold rounded-xl border border-slate-700 transition">
+            ✕ Reset Image
+          </button>
+          <label class="px-3 py-1.5 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 cursor-pointer transition">
+            <span>📁 Upload Image</span>
+            <input type="file" id="imageUpload" accept="image/*" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <button id="extractTranslateBtn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 text-slate-950 font-bold text-base shadow-xl shadow-amber-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center space-x-2">
+        <span class="text-xl">🔍</span>
+        <span>Extract &amp; Translate Scripture (Offline Neural OCR)</span>
+      </button>
+    </div>
+
+    <div class="lg:col-span-5 flex flex-col space-y-4">
+      <div id="resultCard" class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <span id="scriptBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Ashokan Brahmi (3rd Century BCE)
+            </span>
+            <h2 class="text-lg font-bold font-display text-slate-100 mt-1">Decoded Inscription</h2>
+          </div>
+          <button id="speakBtn" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-amber-300 border border-slate-700 transition" title="Listen Audio Pronunciation">
+            🔊
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Extracted Glyph Text</label>
+          <div id="originalGlyphs" class="text-xl sm:text-2xl font-mono text-amber-300 bg-slate-900 p-3 rounded-xl border border-slate-800 tracking-wider break-words"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Latin Transliteration</label>
+          <p id="latinPhonetics" class="text-sm font-mono text-emerald-400 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Target Language Translation</label>
+          <div id="targetTranslation" class="text-sm text-slate-100 leading-relaxed font-medium bg-gradient-to-r from-amber-500/10 to-indigo-500/10 p-3.5 rounded-xl border border-amber-500/30"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Archeological Context</label>
+          <p id="archeologyContext" class="text-xs text-slate-300 leading-relaxed italic bg-slate-900/40 p-3 rounded-xl border border-slate-800"></p>
+        </div>
+
+        <button id="saveLogbookBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-slate-700 transition flex items-center justify-center space-x-1.5">
+          <span>💾</span> <span>Save Inscription to Offline Logbook</span>
+        </button>
+      </div>
+
+      <div class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center justify-between">
+          <span>𑀁 Glyph Symbol Breakdown</span>
+          <span class="text-[10px] text-slate-400">Offline Dictionary</span>
+        </h3>
+        <div id="glyphsMatrix" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="logbookModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-xl max-h-[80vh] rounded-2xl p-6 border border-slate-800 flex flex-col space-y-4 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-amber-300 flex items-center space-x-2">
+          <span>📖</span> <span>Saved Inscription Logbook</span>
+        </h3>
+        <button id="closeLogbookBtn" type="button" class="text-slate-400 hover:text-slate-100 text-lg font-bold">✕</button>
+      </div>
+
+      <div id="logbookList" class="flex-grow overflow-y-auto space-y-3 pr-2"></div>
+
+      <div class="flex justify-between items-center border-t border-slate-800 pt-3">
+        <button id="clearLogbookBtn" type="button" class="text-xs text-rose-400 hover:underline">Clear Logbook</button>
+        <button id="closeLogbookBtn2" type="button" class="px-4 py-2 bg-slate-800 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let database = null;
+      let selectedTranslation = null;
+      let webcamStream = null;
+      let ocrCanvas = null;
+      let ocrCtx = null;
+      let uploadedImageObj = null;
+      let ocrTimeouts = [];
+      let isCameraLive = false;
+
+      async function init() {
+        HeritageApp.registerServiceWorker();
+        database = await HeritageApp.loadDatabase();
+        setupUI();
+        await setupWebcam();
+        updateLogbookBadge();
+      }
+
+      function setupUI() {
+        ocrCanvas = document.getElementById('ocrCanvas');
+        ocrCtx = ocrCanvas.getContext('2d');
+
+        const select = document.getElementById('inscriptionSelect');
+        select.innerHTML = '';
+        database.translations.forEach((t) => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.script_name;
+          select.appendChild(opt);
+        });
+
+        selectedTranslation = database.translations[0];
+
+        select.addEventListener('change', (e) => {
+          selectedTranslation = database.translations.find((t) => t.id === e.target.value) || database.translations[0];
+          clearPendingOCR();
+          drawCanvasBackdrop();
+          renderTranslationResult();
+        });
+
+        document.getElementById('targetLangSelect').addEventListener('change', renderTranslationResult);
+        document.getElementById('extractTranslateBtn').addEventListener('click', triggerNeuralOCR);
+        document.getElementById('speakBtn').addEventListener('click', speakTranslation);
+        document.getElementById('saveLogbookBtn').addEventListener('click', saveToLogbook);
+        document.getElementById('viewLogbookBtn').addEventListener('click', openLogbook);
+        document.getElementById('closeLogbookBtn').addEventListener('click', closeLogbook);
+        document.getElementById('closeLogbookBtn2').addEventListener('click', closeLogbook);
+        document.getElementById('clearLogbookBtn').addEventListener('click', clearLogbook);
+        document.getElementById('imageUpload').addEventListener('change', handleImageUpload);
+        document.getElementById('clearUploadBtn').addEventListener('click', resetUploadedImage);
+
+        window.addEventListener('resize', drawCanvasBackdrop);
+
+        renderTranslationResult();
+        drawCanvasBackdrop();
+      }
+
+      async function setupWebcam() {
+        const video = document.getElementById('webcamVideo');
+        const badge = document.getElementById('camBadge');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          badge.textContent = '📷 Camera Unavailable (Synthetic Overlay Mode)';
+          return;
+        }
+        try {
+          webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          video.srcObject = webcamStream;
+          isCameraLive = true;
+          badge.textContent = '📷 Live Camera Active';
+          badge.className = 'px-2 py-1 rounded bg-slate-900/90 text-[11px] font-mono text-emerald-400 border border-slate-700';
+          drawCanvasBackdrop();
+        } catch (err) {
+          isCameraLive = false;
+          badge.textContent = '📷 Camera Offline (Synthetic Overlay Mode)';
+          badge.className = 'px-2 py-1 rounded bg-slate-900/90 text-[11px] font-mono text-amber-400 border border-slate-700';
+        }
+      }
+
+      function clearPendingOCR() {
+        ocrTimeouts.forEach((id) => clearTimeout(id));
+        ocrTimeouts = [];
+      }
+
+      function resizeCanvasToContainer() {
+        const targetW = ocrCanvas.clientWidth || 600;
+        const targetH = ocrCanvas.clientHeight || 450;
+        if (ocrCanvas.width !== targetW || ocrCanvas.height !== targetH) {
+          ocrCanvas.width = targetW;
+          ocrCanvas.height = targetH;
+        }
+      }
+
+      function drawCanvasBackdrop() {
+        if (!selectedTranslation || !ocrCtx) return;
+        resizeCanvasToContainer();
+
+        const w = ocrCanvas.width;
+        const h = ocrCanvas.height;
+        ocrCtx.clearRect(0, 0, w, h);
+
+        if (uploadedImageObj) {
+          ocrCtx.drawImage(uploadedImageObj, 0, 0, w, h);
+          return;
+        }
+
+        if (!isCameraLive) {
+          ocrCtx.fillStyle = '#0f172a';
+          ocrCtx.fillRect(0, 0, w, h);
+        } else {
+          ocrCtx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ocrCtx.fillRect(0, 0, w, h);
+        }
+
+        let fontSize = 34;
+        ocrCtx.textAlign = 'center';
+        ocrCtx.textBaseline = 'middle';
+        const maxWidth = w * 0.82;
+        while (fontSize > 16) {
+          ocrCtx.font = `bold ${fontSize}px monospace`;
+          if (ocrCtx.measureText(selectedTranslation.original_sample).width <= maxWidth) break;
+          fontSize -= 2;
+        }
+
+        ocrCtx.fillStyle = '#f59e0b';
+        ocrCtx.fillText(selectedTranslation.original_sample, w / 2, h / 2);
+      }
+
+      function triggerNeuralOCR() {
+        clearPendingOCR();
+        drawCanvasBackdrop();
+
+        const w = ocrCanvas.width;
+        const h = ocrCanvas.height;
+        const glyphs = selectedTranslation.glyphs || [];
+        const glyphCount = Math.max(1, glyphs.length);
+        const gap = 12;
+        const boxWidth = Math.min(92, Math.floor((w * 0.78 - gap * (glyphCount - 1)) / glyphCount));
+        const totalWidth = glyphCount * boxWidth + (glyphCount - 1) * gap;
+        const startX = (w - totalWidth) / 2;
+
+        ocrCtx.lineWidth = 2;
+        ocrCtx.textAlign = 'center';
+
+        glyphs.forEach((g, i) => {
+          const timerId = setTimeout(() => {
+            const x = startX + i * (boxWidth + gap);
+            const y = h / 2 - 36;
+
+            ocrCtx.strokeStyle = '#38bdf8';
+            ocrCtx.strokeRect(x, y, boxWidth, 72);
+
+            ocrCtx.fillStyle = '#38bdf8';
+            ocrCtx.font = 'bold 11px monospace';
+            ocrCtx.fillText(`GLYPH #${i + 1}`, x + boxWidth / 2, y - 10);
+          }, i * 180);
+          ocrTimeouts.push(timerId);
+        });
+
+        renderTranslationResult();
+        HeritageApp.showToast(`Decoded ${glyphCount} glyphs (${selectedTranslation.script_name}).`, 'success');
+      }
+
+      function renderTranslationResult() {
+        if (!selectedTranslation) return;
+        const targetLang = document.getElementById('targetLangSelect').value;
+
+        document.getElementById('scriptBadge').textContent = selectedTranslation.script_name;
+        document.getElementById('originalGlyphs').textContent = selectedTranslation.original_sample;
+        document.getElementById('latinPhonetics').textContent = selectedTranslation.latin_transliteration;
+
+        const transText = selectedTranslation.target_languages[targetLang] || selectedTranslation.target_languages.English;
+        document.getElementById('targetTranslation').textContent = transText;
+        document.getElementById('archeologyContext').textContent = selectedTranslation.historical_context;
+
+        const matrix = document.getElementById('glyphsMatrix');
+        matrix.innerHTML = '';
+        (selectedTranslation.glyphs || []).forEach((g) => {
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center space-x-3';
+          card.innerHTML = `
+            <div class="w-10 h-10 shrink-0 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center font-mono text-lg text-amber-300">
+              ${g.symbol}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold font-mono text-emerald-400 truncate">${g.read}</div>
+              <div class="text-[11px] text-slate-300 leading-tight">${g.meaning}</div>
+            </div>
+          `;
+          matrix.appendChild(card);
+        });
+      }
+
+      function speakTranslation() {
+        const text = document.getElementById('targetTranslation').textContent;
+        HeritageApp.speakText(text, 0.95);
+      }
+
+      function handleImageUpload(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          const img = new Image();
+          img.onload = function () {
+            uploadedImageObj = img;
+            document.getElementById('clearUploadBtn').classList.remove('hidden');
+            triggerNeuralOCR();
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function resetUploadedImage() {
+        uploadedImageObj = null;
+        document.getElementById('imageUpload').value = '';
+        document.getElementById('clearUploadBtn').classList.add('hidden');
+        clearPendingOCR();
+        drawCanvasBackdrop();
+      }
+
+      function readLogs() {
+        try {
+          return JSON.parse(localStorage.getItem('heritage_ocr_logbook') || '[]');
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function writeLogs(logs) {
+        try {
+          localStorage.setItem('heritage_ocr_logbook', JSON.stringify(logs));
+          return true;
+        } catch (err) {
+          HeritageApp.showToast('Offline storage is unavailable in this browser mode.', 'warning');
+          return false;
+        }
+      }
+
+      function saveToLogbook() {
+        if (!selectedTranslation) return;
+        const targetLang = document.getElementById('targetLangSelect').value;
+        const logEntry = {
+          id: Date.now(),
+          script: selectedTranslation.script_name,
+          original: selectedTranslation.original_sample,
+          phonetic: selectedTranslation.latin_transliteration,
+          translation: selectedTranslation.target_languages[targetLang] || selectedTranslation.target_languages.English,
+          date: new Date().toLocaleDateString()
+        };
+
+        const logs = readLogs();
+        logs.unshift(logEntry);
+        if (writeLogs(logs)) {
+          updateLogbookBadge();
+          HeritageApp.showToast('Saved inscription translation to offline logbook.', 'success');
+        }
+      }
+
+      function updateLogbookBadge() {
+        document.getElementById('logCountBadge').textContent = String(readLogs().length);
+      }
+
+      function openLogbook() {
+        const logs = readLogs();
+        const list = document.getElementById('logbookList');
+        list.innerHTML = '';
+
+        if (logs.length === 0) {
+          list.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No saved translations yet.</div>';
+        } else {
+          logs.forEach((item) => {
+            const div = document.createElement('div');
+            div.className = 'p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1';
+            div.innerHTML = `
+              <div class="flex justify-between items-center text-[10px] text-amber-400 font-mono">
+                <span>${item.script}</span>
+                <span>${item.date}</span>
+              </div>
+              <div class="text-lg font-mono text-amber-300 break-words">${item.original}</div>
+              <div class="text-xs text-slate-200 font-medium">${item.translation}</div>
+            `;
+            list.appendChild(div);
+          });
+        }
+
+        document.getElementById('logbookModal').classList.remove('hidden');
+      }
+
+      function closeLogbook() {
+        document.getElementById('logbookModal').classList.add('hidden');
+      }
+
+      function clearLogbook() {
+        writeLogs([]);
+        updateLogbookBadge();
+        openLogbook();
+      }
+
+      window.addEventListener('beforeunload', () => {
+        clearPendingOCR();
+        HeritageApp.stopMediaStream(webcamStream);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

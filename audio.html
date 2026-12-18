@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020617">
+  <title>Heritage AI - Spatial Acoustic Time Machine</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/common.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Outfit', 'system-ui', 'sans-serif'],
+              display: ['Space Grotesk', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .pulsing-node {
+      animation: pulseNode 2s ease-in-out infinite;
+    }
+    @keyframes pulseNode {
+      0% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.12); opacity: 1; box-shadow: 0 0 25px rgba(99, 102, 241, 0.8); }
+      100% { transform: scale(1); opacity: 0.85; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-indigo-500 selection:text-slate-950">
+
+  <header class="sticky top-0 z-50 glass-panel border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-indigo-400 to-amber-500 flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg shadow-indigo-500/20">
+          🔊
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-indigo-300 via-amber-300 to-emerald-300 bg-clip-text text-transparent">Heritage AI</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            🟢 Web Audio DSP Engine Active
+          </span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+        <a href="index.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-amber-400 transition flex items-center space-x-1.5">
+          <span>🏛️</span> <span>3D Time Machine</span>
+        </a>
+        <a href="translator.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-amber-400 transition flex items-center space-x-1.5">
+          <span>📜</span> <span>Script OCR</span>
+        </a>
+        <a href="fairprice.html" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-emerald-400 transition flex items-center space-x-1.5">
+          <span>🛡️</span> <span>Bargain Shield</span>
+        </a>
+        <a href="audio.html" class="px-3 py-2 rounded-lg text-sm font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 flex items-center space-x-1.5">
+          <span>🔊</span> <span>Spatial Audio</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center space-x-2">
+        <button id="masterPowerBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition flex items-center space-x-1">
+          <span id="powerIcon">▶️</span> <span id="powerText">Start Soundscape Engine</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 glass-panel border-t border-slate-800 px-2 py-2 flex justify-around items-center">
+      <a href="index.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-amber-300">
+        <span class="text-xl">🏛️</span>
+        <span class="text-[10px] font-medium">3D AR</span>
+      </a>
+      <a href="translator.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-amber-300">
+        <span class="text-xl">📜</span>
+        <span class="text-[10px] font-medium">OCR</span>
+      </a>
+      <a href="fairprice.html" class="flex flex-col items-center p-1 text-slate-400 hover:text-emerald-300">
+        <span class="text-xl">🛡️</span>
+        <span class="text-[10px] font-medium">Fair-Price</span>
+      </a>
+      <a href="audio.html" class="flex flex-col items-center p-1 text-indigo-400">
+        <span class="text-xl">🔊</span>
+        <span class="text-[10px] font-medium">Audio</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <div class="lg:col-span-7 flex flex-col space-y-4">
+      <div class="glass-panel p-4 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div class="w-full sm:w-auto flex-grow">
+          <label for="acousticProfileSelect" class="block text-xs uppercase tracking-wider font-semibold text-slate-400 mb-1">Select Monument Acoustic Profile</label>
+          <select id="acousticProfileSelect" class="w-full bg-slate-900 border border-slate-700 text-indigo-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </select>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="strikeBellBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition flex items-center space-x-1">
+            <span>🔔</span> <span>Strike Temple Bell</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative w-full aspect-[4/3] bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center group">
+        <canvas id="visualizerCanvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+
+        <div id="radarCanvas" class="absolute inset-0 z-10 pointer-events-auto cursor-crosshair touch-none">
+          <div class="absolute top-3 left-3 glass-panel px-3 py-1 rounded-full text-xs text-indigo-300 flex items-center space-x-1.5 pointer-events-none">
+            <span class="animate-ping w-2 h-2 rounded-full bg-indigo-400"></span>
+            <span>360° Binaural Spatial Audio: Drag Node to Pan Sound</span>
+          </div>
+
+          <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-2xl pointer-events-none">
+            🎧
+          </div>
+
+          <div id="emitterNode" class="pulsing-node absolute w-10 h-10 rounded-full bg-indigo-600/80 border-2 border-indigo-400 shadow-xl shadow-indigo-500/50 flex items-center justify-center cursor-grab active:cursor-grabbing text-xs font-bold text-white z-20" style="top: 30%; left: 70%;">
+            🔔
+          </div>
+        </div>
+
+        <div class="absolute bottom-3 left-3 right-3 z-20 glass-panel p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs pointer-events-none">
+          <div class="flex space-x-4">
+            <div>
+              <span class="text-slate-400">Base Freq:</span>
+              <span id="telemetryFreq" class="font-mono text-indigo-300 font-bold ml-1">432 Hz</span>
+            </div>
+            <div>
+              <span class="text-slate-400">Reverb Decay:</span>
+              <span id="telemetryReverb" class="font-mono text-emerald-400 font-bold ml-1">2.8s</span>
+            </div>
+          </div>
+          <div>
+            <span class="text-slate-400">Acoustic Mode:</span>
+            <span id="telemetryMode" class="font-mono text-amber-300 font-bold ml-1">Monastery</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 flex flex-col space-y-4">
+      <div class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-lg font-bold font-display text-slate-100 flex items-center space-x-2">
+            <span>🎛️</span> <span>Binaural Soundscape Mixer</span>
+          </h2>
+          <span class="text-xs font-mono text-indigo-400">Offline DSP Synthesis</span>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <label for="volDrone" class="text-amber-300 flex items-center space-x-1">
+              <span>🧘</span> <span>Sacred Resonant Drone</span>
+            </label>
+            <span id="volDroneVal" class="font-mono text-slate-400">70%</span>
+          </div>
+          <input type="range" id="volDrone" min="0" max="100" value="70" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <label for="volBells" class="text-indigo-300 flex items-center space-x-1">
+              <span>🔔</span> <span>Temple Bell &amp; Harmonics</span>
+            </label>
+            <span id="volBellsVal" class="font-mono text-slate-400">60%</span>
+          </div>
+          <input type="range" id="volBells" min="0" max="100" value="60" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <label for="volAmbience" class="text-emerald-300 flex items-center space-x-1">
+              <span>🌊</span> <span>Environmental Wind &amp; Water Echo</span>
+            </label>
+            <span id="volAmbienceVal" class="font-mono text-slate-400">50%</span>
+          </div>
+          <input type="range" id="volAmbience" min="0" max="100" value="50" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+        </div>
+
+        <div class="border-t border-slate-800 pt-3">
+          <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Active Acoustic Layers</label>
+          <div id="layersContainer" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between">
+          <span>🏛️ Acoustic Archeology Secret</span>
+          <span class="text-[10px] text-slate-400">Historical Physics</span>
+        </h3>
+        <p id="acousticSecretText" class="text-xs text-slate-300 leading-relaxed italic bg-slate-900/60 p-3.5 rounded-xl border border-slate-800"></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let database = null;
+      let selectedAudioLayer = null;
+
+      let audioCtx = null;
+      let isPlaying = false;
+      let mainGain = null;
+      let pannerNode = null;
+      let analyserNode = null;
+      let droneOsc1 = null;
+      let droneOsc2 = null;
+      let droneGain = null;
+      let bellMasterGain = null;
+      let noiseNode = null;
+      let noiseGain = null;
+      let delayNode = null;
+      let feedbackGain = null;
+      let panPosition = { x: 1.2, z: -1.2 };
+
+      async function init() {
+        HeritageApp.registerServiceWorker();
+        database = await HeritageApp.loadDatabase();
+        setupUI();
+        setupVisualizer();
+        setupRadarPanner();
+      }
+
+      function setupUI() {
+        const select = document.getElementById('acousticProfileSelect');
+        select.innerHTML = '';
+        database.audio_layers.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.monument_id;
+          opt.textContent = item.environment_name;
+          select.appendChild(opt);
+        });
+
+        selectedAudioLayer = database.audio_layers[0];
+
+        select.addEventListener('change', (e) => {
+          selectedAudioLayer = database.audio_layers.find((a) => a.monument_id === e.target.value) || database.audio_layers[0];
+          updateAudioProfileDetails();
+          if (isPlaying) {
+            updateSynthParameters();
+          }
+        });
+
+        document.getElementById('masterPowerBtn').addEventListener('click', toggleAudioPower);
+        document.getElementById('strikeBellBtn').addEventListener('click', strikeBellSound);
+
+        document.getElementById('volDrone').addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10) || 0;
+          document.getElementById('volDroneVal').textContent = `${val}%`;
+          if (droneGain && audioCtx && audioCtx.state === 'running') {
+            droneGain.gain.setTargetAtTime((val / 100) * 0.35, audioCtx.currentTime, 0.08);
+          }
+        });
+
+        document.getElementById('volBells').addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10) || 0;
+          document.getElementById('volBellsVal').textContent = `${val}%`;
+          if (bellMasterGain && audioCtx && audioCtx.state === 'running') {
+            bellMasterGain.gain.setTargetAtTime(val / 100, audioCtx.currentTime, 0.08);
+          }
+        });
+
+        document.getElementById('volAmbience').addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10) || 0;
+          document.getElementById('volAmbienceVal').textContent = `${val}%`;
+          if (noiseGain && audioCtx && audioCtx.state === 'running') {
+            noiseGain.gain.setTargetAtTime((val / 100) * 0.14, audioCtx.currentTime, 0.08);
+          }
+        });
+
+        updateAudioProfileDetails();
+      }
+
+      function updateAudioProfileDetails() {
+        if (!selectedAudioLayer) return;
+
+        document.getElementById('telemetryFreq').textContent = `${selectedAudioLayer.base_freq} Hz`;
+        document.getElementById('telemetryReverb').textContent = `${selectedAudioLayer.reverb_decay}s`;
+        document.getElementById('telemetryMode').textContent = selectedAudioLayer.environment_name.split(' ')[0];
+        document.getElementById('acousticSecretText').textContent = selectedAudioLayer.acoustic_secret;
+
+        const layersDiv = document.getElementById('layersContainer');
+        layersDiv.innerHTML = '';
+        (selectedAudioLayer.layers || []).forEach((ly) => {
+          const item = document.createElement('div');
+          item.className = 'flex items-center space-x-2 text-slate-300';
+          item.innerHTML = `<span class="text-emerald-400">✓</span> <span>${ly}</span>`;
+          layersDiv.appendChild(item);
+        });
+      }
+
+      function setPannerCoords(x, y, z) {
+        if (!pannerNode || !audioCtx) return;
+        if (pannerNode.positionX) {
+          pannerNode.positionX.setValueAtTime(x, audioCtx.currentTime);
+          pannerNode.positionY.setValueAtTime(y, audioCtx.currentTime);
+          pannerNode.positionZ.setValueAtTime(z, audioCtx.currentTime);
+        } else if (typeof pannerNode.setPosition === 'function') {
+          pannerNode.setPosition(x, y, z);
+        }
+      }
+
+      async function toggleAudioPower() {
+        const btnText = document.getElementById('powerText');
+        const btnIcon = document.getElementById('powerIcon');
+
+        if (!isPlaying) {
+          const started = await initWebAudioDSP();
+          if (started) {
+            isPlaying = true;
+            btnText.textContent = 'Pause Soundscape Engine';
+            btnIcon.textContent = '⏸️';
+          }
+        } else {
+          await stopWebAudioDSP();
+          isPlaying = false;
+          btnText.textContent = 'Start Soundscape Engine';
+          btnIcon.textContent = '▶️';
+        }
+      }
+
+      async function initWebAudioDSP() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          HeritageApp.showToast('Web Audio API is not supported in this browser.', 'error');
+          return false;
+        }
+
+        try {
+          audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+
+          mainGain = audioCtx.createGain();
+          mainGain.gain.value = 0.85;
+
+          analyserNode = audioCtx.createAnalyser();
+          analyserNode.fftSize = 64;
+
+          pannerNode = audioCtx.createPanner();
+          pannerNode.panningModel = 'HRTF';
+          pannerNode.distanceModel = 'inverse';
+          setPannerCoords(panPosition.x, 0, panPosition.z);
+
+          delayNode = audioCtx.createDelay(2.0);
+          delayNode.delayTime.value = selectedAudioLayer ? selectedAudioLayer.echo_delay : 0.35;
+
+          feedbackGain = audioCtx.createGain();
+          const decayFactor = selectedAudioLayer ? Math.min(0.65, selectedAudioLayer.reverb_decay / 10) : 0.3;
+          feedbackGain.gain.value = decayFactor;
+
+          pannerNode.connect(analyserNode);
+          pannerNode.connect(delayNode);
+          delayNode.connect(feedbackGain);
+          feedbackGain.connect(delayNode);
+          delayNode.connect(analyserNode);
+
+          analyserNode.connect(mainGain);
+          mainGain.connect(audioCtx.destination);
+
+          droneGain = audioCtx.createGain();
+          const droneVol = (parseInt(document.getElementById('volDrone').value, 10) || 0) / 100;
+          droneGain.gain.value = droneVol * 0.35;
+
+          bellMasterGain = audioCtx.createGain();
+          const bellVol = (parseInt(document.getElementById('volBells').value, 10) || 0) / 100;
+          bellMasterGain.gain.value = bellVol;
+          bellMasterGain.connect(pannerNode);
+
+          droneOsc1 = audioCtx.createOscillator();
+          droneOsc2 = audioCtx.createOscillator();
+          const freq = selectedAudioLayer ? selectedAudioLayer.base_freq : 432;
+          droneOsc1.type = 'sine';
+          droneOsc2.type = 'triangle';
+          droneOsc1.frequency.value = freq;
+          droneOsc2.frequency.value = freq * 1.5;
+
+          droneOsc1.connect(droneGain);
+          droneOsc2.connect(droneGain);
+          droneGain.connect(pannerNode);
+
+          droneOsc1.start();
+          droneOsc2.start();
+
+          createNoiseGenerator();
+          return true;
+        } catch (err) {
+          HeritageApp.showToast('Unable to initialize audio engine: ' + err.message, 'error');
+          return false;
+        }
+      }
+
+      function updateSynthParameters() {
+        if (!audioCtx || !droneOsc1 || !selectedAudioLayer) return;
+        const freq = selectedAudioLayer.base_freq;
+        droneOsc1.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.2);
+        droneOsc2.frequency.setTargetAtTime(freq * 1.5, audioCtx.currentTime, 0.2);
+        if (delayNode) {
+          delayNode.delayTime.setTargetAtTime(selectedAudioLayer.echo_delay || 0.35, audioCtx.currentTime, 0.15);
+        }
+        if (feedbackGain) {
+          feedbackGain.gain.setTargetAtTime(Math.min(0.65, (selectedAudioLayer.reverb_decay || 3) / 10), audioCtx.currentTime, 0.15);
+        }
+      }
+
+      function createNoiseGenerator() {
+        const bufferSize = audioCtx.sampleRate * 2;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+
+        noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = noiseBuffer;
+        noiseNode.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 380;
+
+        noiseGain = audioCtx.createGain();
+        const ambVol = (parseInt(document.getElementById('volAmbience').value, 10) || 0) / 100;
+        noiseGain.gain.value = ambVol * 0.14;
+
+        noiseNode.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(pannerNode);
+        noiseNode.start();
+      }
+
+      async function stopWebAudioDSP() {
+        try {
+          if (droneOsc1) droneOsc1.stop();
+        } catch (e) {}
+        try {
+          if (droneOsc2) droneOsc2.stop();
+        } catch (e) {}
+        try {
+          if (noiseNode) noiseNode.stop();
+        } catch (e) {}
+        if (audioCtx && audioCtx.state !== 'closed') {
+          try {
+            await audioCtx.close();
+          } catch (e) {}
+        }
+        audioCtx = null;
+        droneOsc1 = null;
+        droneOsc2 = null;
+        noiseNode = null;
+        analyserNode = null;
+        pannerNode = null;
+        bellMasterGain = null;
+      }
+
+      async function strikeBellSound() {
+        if (!isPlaying || !audioCtx) {
+          const started = await initWebAudioDSP();
+          if (!started) return;
+          isPlaying = true;
+          document.getElementById('powerText').textContent = 'Pause Soundscape Engine';
+          document.getElementById('powerIcon').textContent = '⏸️';
+        }
+
+        const now = audioCtx.currentTime;
+        const baseFreq = selectedAudioLayer ? selectedAudioLayer.base_freq : 432;
+
+        [2.5, 5.02].forEach((mult, idx) => {
+          const bellOsc = audioCtx.createOscillator();
+          const bellGain = audioCtx.createGain();
+
+          bellOsc.type = 'sine';
+          bellOsc.frequency.setValueAtTime(baseFreq * mult, now);
+
+          bellGain.gain.setValueAtTime(idx === 0 ? 0.65 : 0.25, now);
+          bellGain.gain.exponentialRampToValueAtTime(0.001, now + 3.4);
+
+          bellOsc.connect(bellGain);
+          bellGain.connect(bellMasterGain || pannerNode);
+
+          bellOsc.start(now);
+          bellOsc.stop(now + 3.5);
+        });
+      }
+
+      function setupVisualizer() {
+        const canvas = document.getElementById('visualizerCanvas');
+        const ctx = canvas.getContext('2d');
+        let idlePhase = 0;
+
+        function render() {
+          requestAnimationFrame(render);
+          const targetW = canvas.clientWidth || 600;
+          const targetH = canvas.clientHeight || 450;
+          if (canvas.width !== targetW || canvas.height !== targetH) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
+
+          ctx.fillStyle = '#030712';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          if (analyserNode && isPlaying) {
+            const bufferLength = analyserNode.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyserNode.getByteFrequencyData(dataArray);
+
+            const barWidth = (canvas.width / bufferLength) * 1.8;
+            let x = 0;
+            const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
+            gradient.addColorStop(0, '#4f46e5');
+            gradient.addColorStop(0.5, '#10b981');
+            gradient.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = gradient;
+
+            for (let i = 0; i < bufferLength; i++) {
+              const barHeight = (dataArray[i] / 255) * canvas.height * 0.72;
+              ctx.fillRect(x, canvas.height - barHeight, Math.max(2, barWidth - 2), barHeight);
+              x += barWidth;
+            }
+          } else {
+            idlePhase += 0.03;
+            ctx.strokeStyle = 'rgba(99, 102, 241, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x <= canvas.width; x += 8) {
+              const y = canvas.height / 2 + Math.sin(x * 0.02 + idlePhase) * 14;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        }
+        render();
+      }
+
+      function setupRadarPanner() {
+        const radar = document.getElementById('radarCanvas');
+        const node = document.getElementById('emitterNode');
+        let isDragging = false;
+
+        function moveNode(clientX, clientY) {
+          const rect = radar.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = Math.max(10, Math.min(rect.width - 42, clientX - rect.left - 20));
+          const y = Math.max(10, Math.min(rect.height - 42, clientY - rect.top - 20));
+
+          node.style.left = `${x}px`;
+          node.style.top = `${y}px`;
+
+          panPosition.x = ((x / rect.width) - 0.5) * 6;
+          panPosition.z = ((y / rect.height) - 0.5) * 6;
+          setPannerCoords(panPosition.x, 0, panPosition.z);
+        }
+
+        radar.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          moveNode(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          moveNode(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mouseup', () => {
+          isDragging = false;
+        });
+
+        radar.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            isDragging = true;
+            moveNode(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+
+        radar.addEventListener('touchmove', (e) => {
+          if (!isDragging || e.touches.length !== 1) return;
+          e.preventDefault();
+          moveNode(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        radar.addEventListener('touchend', () => {
+          isDragging = false;
+        });
+      }
+
+      window.addEventListener('beforeunload', () => {
+        stopWebAudioDSP();
+      });
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
