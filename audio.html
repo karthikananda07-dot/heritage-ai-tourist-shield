@@ -165,10 +165,20 @@
 
         <div>
           <div class="flex justify-between text-xs font-semibold mb-1">
+            <label for="volMaster" class="text-slate-200 flex items-center space-x-1">
+              <span>🔈</span> <span>Master Volume</span>
+            </label>
+            <span id="volMasterVal" class="font-mono text-slate-400">85%</span>
+          </div>
+          <input type="range" id="volMaster" min="0" max="100" value="85" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-slate-300">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
             <label for="volDrone" class="text-amber-300 flex items-center space-x-1">
               <span>🧘</span> <span>Sacred Resonant Drone</span>
             </label>
-            <span id="volDroneVal" class="font-mono text-slate-400">70%</span>
+            <div class="flex items-center gap-2"><button id="muteDrone" type="button" class="text-[10px] px-1.5 py-0.5 rounded border border-slate-700 text-slate-400">Mute</button><span id="volDroneVal" class="font-mono text-slate-400">70%</span></div>
           </div>
           <input type="range" id="volDrone" min="0" max="100" value="70" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
         </div>
@@ -178,7 +188,7 @@
             <label for="volBells" class="text-indigo-300 flex items-center space-x-1">
               <span>🔔</span> <span>Temple Bell &amp; Harmonics</span>
             </label>
-            <span id="volBellsVal" class="font-mono text-slate-400">60%</span>
+            <div class="flex items-center gap-2"><button id="muteBells" type="button" class="text-[10px] px-1.5 py-0.5 rounded border border-slate-700 text-slate-400">Mute</button><span id="volBellsVal" class="font-mono text-slate-400">60%</span></div>
           </div>
           <input type="range" id="volBells" min="0" max="100" value="60" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
         </div>
@@ -188,10 +198,12 @@
             <label for="volAmbience" class="text-emerald-300 flex items-center space-x-1">
               <span>🌊</span> <span>Environmental Wind &amp; Water Echo</span>
             </label>
-            <span id="volAmbienceVal" class="font-mono text-slate-400">50%</span>
+            <div class="flex items-center gap-2"><button id="muteAmbience" type="button" class="text-[10px] px-1.5 py-0.5 rounded border border-slate-700 text-slate-400">Mute</button><span id="volAmbienceVal" class="font-mono text-slate-400">50%</span></div>
           </div>
           <input type="range" id="volAmbience" min="0" max="100" value="50" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
         </div>
+
+        <p class="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800 rounded-lg p-2">🎧 For the intended effect, use headphones. Drag the radar node to pan the sound source in 3D space.</p>
 
         <div class="border-t border-slate-800 pt-3">
           <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Active Acoustic Layers</label>
@@ -230,6 +242,7 @@
       let delayNode = null;
       let feedbackGain = null;
       let panPosition = { x: 1.2, z: -1.2 };
+      let mutes = { drone: false, bells: false, ambience: false };
 
       async function init() {
         HeritageApp.registerServiceWorker();
@@ -265,31 +278,85 @@
         document.getElementById('masterPowerBtn').addEventListener('click', toggleAudioPower);
         document.getElementById('strikeBellBtn').addEventListener('click', strikeBellSound);
 
-        document.getElementById('volDrone').addEventListener('input', (e) => {
-          const val = parseInt(e.target.value, 10) || 0;
-          document.getElementById('volDroneVal').textContent = `${val}%`;
-          if (droneGain && audioCtx && audioCtx.state === 'running') {
-            droneGain.gain.setTargetAtTime((val / 100) * 0.35, audioCtx.currentTime, 0.08);
-          }
-        });
+        const bindVol = (id, labelId, onChange) => {
+          const el = document.getElementById(id);
+          el.addEventListener('input', () => {
+            document.getElementById(labelId).textContent = `${el.value}%`;
+            onChange();
+            saveMix();
+          });
+        };
 
-        document.getElementById('volBells').addEventListener('input', (e) => {
-          const val = parseInt(e.target.value, 10) || 0;
-          document.getElementById('volBellsVal').textContent = `${val}%`;
-          if (bellMasterGain && audioCtx && audioCtx.state === 'running') {
-            bellMasterGain.gain.setTargetAtTime(val / 100, audioCtx.currentTime, 0.08);
-          }
-        });
+        bindVol('volMaster', 'volMasterVal', applyMix);
+        bindVol('volDrone', 'volDroneVal', applyMix);
+        bindVol('volBells', 'volBellsVal', applyMix);
+        bindVol('volAmbience', 'volAmbienceVal', applyMix);
 
-        document.getElementById('volAmbience').addEventListener('input', (e) => {
-          const val = parseInt(e.target.value, 10) || 0;
-          document.getElementById('volAmbienceVal').textContent = `${val}%`;
-          if (noiseGain && audioCtx && audioCtx.state === 'running') {
-            noiseGain.gain.setTargetAtTime((val / 100) * 0.14, audioCtx.currentTime, 0.08);
-          }
-        });
+        function bindMute(btnId, key) {
+          document.getElementById(btnId).addEventListener('click', () => {
+            mutes[key] = !mutes[key];
+            document.getElementById(btnId).textContent = mutes[key] ? 'Unmute' : 'Mute';
+            document.getElementById(btnId).className = mutes[key]
+              ? 'text-[10px] px-1.5 py-0.5 rounded border border-rose-500/40 text-rose-300'
+              : 'text-[10px] px-1.5 py-0.5 rounded border border-slate-700 text-slate-400';
+            applyMix();
+            saveMix();
+          });
+        }
+        bindMute('muteDrone', 'drone');
+        bindMute('muteBells', 'bells');
+        bindMute('muteAmbience', 'ambience');
 
+        loadMix();
         updateAudioProfileDetails();
+      }
+
+      function readVal(id) { return (parseInt(document.getElementById(id).value, 10) || 0) / 100; }
+
+      function applyMix() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const master = readVal('volMaster');
+        if (mainGain) mainGain.gain.setTargetAtTime(master, now, 0.05);
+        if (droneGain) droneGain.gain.setTargetAtTime(mutes.drone ? 0 : readVal('volDrone') * 0.35, now, 0.08);
+        if (bellMasterGain) bellMasterGain.gain.setTargetAtTime(mutes.bells ? 0 : readVal('volBells'), now, 0.08);
+        if (noiseGain) noiseGain.gain.setTargetAtTime(mutes.ambience ? 0 : readVal('volAmbience') * 0.14, now, 0.08);
+      }
+
+      function saveMix() {
+        try {
+          localStorage.setItem('heritage_audio_mix', JSON.stringify({
+            master: document.getElementById('volMaster').value,
+            drone: document.getElementById('volDrone').value,
+            bells: document.getElementById('volBells').value,
+            ambience: document.getElementById('volAmbience').value,
+            mutes
+          }));
+        } catch (err) {}
+      }
+
+      function loadMix() {
+        try {
+          const raw = JSON.parse(localStorage.getItem('heritage_audio_mix') || 'null');
+          if (!raw) return;
+          ['master','drone','bells','ambience'].forEach((k) => {
+            if (raw[k] != null) {
+              const el = document.getElementById('vol' + k.charAt(0).toUpperCase() + k.slice(1));
+              el.value = raw[k];
+              document.getElementById('vol' + k.charAt(0).toUpperCase() + k.slice(1) + 'Val').textContent = `${raw[k]}%`;
+            }
+          });
+          if (raw.mutes) {
+            mutes = { ...mutes, ...raw.mutes };
+            ['drone','bells','ambience'].forEach((k) => {
+              const btn = document.getElementById('mute' + k.charAt(0).toUpperCase() + k.slice(1));
+              btn.textContent = mutes[k] ? 'Unmute' : 'Mute';
+              btn.className = mutes[k]
+                ? 'text-[10px] px-1.5 py-0.5 rounded border border-rose-500/40 text-rose-300'
+                : 'text-[10px] px-1.5 py-0.5 rounded border border-slate-700 text-slate-400';
+            });
+          }
+        } catch (err) {}
       }
 
       function updateAudioProfileDetails() {
@@ -354,7 +421,7 @@
           }
 
           mainGain = audioCtx.createGain();
-          mainGain.gain.value = 0.85;
+          mainGain.gain.value = readVal('volMaster');
 
           analyserNode = audioCtx.createAnalyser();
           analyserNode.fftSize = 64;
@@ -381,12 +448,10 @@
           mainGain.connect(audioCtx.destination);
 
           droneGain = audioCtx.createGain();
-          const droneVol = (parseInt(document.getElementById('volDrone').value, 10) || 0) / 100;
-          droneGain.gain.value = droneVol * 0.35;
+          droneGain.gain.value = mutes.drone ? 0 : readVal('volDrone') * 0.35;
 
           bellMasterGain = audioCtx.createGain();
-          const bellVol = (parseInt(document.getElementById('volBells').value, 10) || 0) / 100;
-          bellMasterGain.gain.value = bellVol;
+          bellMasterGain.gain.value = mutes.bells ? 0 : readVal('volBells');
           bellMasterGain.connect(pannerNode);
 
           droneOsc1 = audioCtx.createOscillator();
@@ -405,6 +470,7 @@
           droneOsc2.start();
 
           createNoiseGenerator();
+          applyMix();
           return true;
         } catch (err) {
           HeritageApp.showToast('Unable to initialize audio engine: ' + err.message, 'error');
@@ -442,8 +508,7 @@
         filter.frequency.value = 380;
 
         noiseGain = audioCtx.createGain();
-        const ambVol = (parseInt(document.getElementById('volAmbience').value, 10) || 0) / 100;
-        noiseGain.gain.value = ambVol * 0.14;
+        noiseGain.gain.value = mutes.ambience ? 0 : readVal('volAmbience') * 0.14;
 
         noiseNode.connect(filter);
         filter.connect(noiseGain);

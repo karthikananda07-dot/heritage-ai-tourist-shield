@@ -138,17 +138,36 @@
           </select>
         </div>
 
-        <div>
-          <label for="quotedPriceInput" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Vendor's Quoted Price (₹ INR)</label>
-          <div class="relative flex items-center">
-            <span class="absolute left-3 text-lg font-bold text-amber-400">₹</span>
-            <input type="number" id="quotedPriceInput" value="2800" min="0" step="50" class="w-full bg-slate-900 border border-slate-700 text-amber-300 font-bold text-xl rounded-xl pl-8 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="quotedPriceInput" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Quoted Price (₹ / unit)</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3 text-lg font-bold text-amber-400">₹</span>
+              <input type="number" id="quotedPriceInput" value="2800" min="0" step="50" class="w-full bg-slate-900 border border-slate-700 text-amber-300 font-bold text-xl rounded-xl pl-8 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+          <div>
+            <label for="quantityInput" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Quantity</label>
+            <input type="number" id="quantityInput" value="1" min="1" max="99" step="1" class="w-full bg-slate-900 border border-slate-700 text-slate-100 font-bold text-xl rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </div>
         </div>
 
-        <button id="runAuditBtn" type="button" class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 text-slate-950 font-bold text-sm shadow-xl shadow-emerald-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center space-x-2">
-          <span>⚡</span> <span>Run Instant Fair-Price Audit</span>
-        </button>
+        <div>
+          <label for="marketSelect" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Buying Context</label>
+          <select id="marketSelect" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="1">On-site monument stall (baseline)</option>
+            <option value="0.9">Local market / bazaar (-10%)</option>
+            <option value="1.15">Government emporium (+15%, fixed quality)</option>
+            <option value="1.25">Airport / hotel gift shop (+25%)</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="runAuditBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 text-slate-950 font-bold text-sm shadow-xl shadow-emerald-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center space-x-2">
+            <span>⚡</span> <span>Run Fair-Price Audit</span>
+          </button>
+          <button id="copyAuditBtn" type="button" class="px-4 py-3 rounded-xl bg-slate-800 text-slate-200 font-semibold text-sm border border-slate-700 hover:bg-slate-700 transition">Copy</button>
+        </div>
       </div>
     </div>
 
@@ -166,12 +185,23 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-center">
-            <span class="text-xs text-slate-400 font-semibold block">Local Fair Baseline</span>
+            <span class="text-xs text-slate-400 font-semibold block">Fair Baseline (per unit)</span>
             <span id="fairRangeText" class="text-lg sm:text-xl font-bold text-emerald-400 font-mono">₹450 - ₹850</span>
           </div>
           <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-center">
-            <span class="text-xs text-slate-400 font-semibold block">Vendor Quote</span>
+            <span class="text-xs text-slate-400 font-semibold block">Vendor Quote (total)</span>
             <span id="vendorQuoteText" class="text-lg sm:text-xl font-bold text-amber-400 font-mono">₹2,800</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-xs text-slate-400 font-semibold block">Potential overpay vs fair ceiling</span>
+            <span id="savingsText" class="text-sm font-bold text-rose-300 font-mono">₹0</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 font-semibold block">Fair total (max)</span>
+            <span id="fairTotalText" class="text-sm font-bold text-emerald-300 font-mono">₹0</span>
           </div>
         </div>
 
@@ -270,10 +300,21 @@
           runPriceAudit();
         });
         document.getElementById('quotedPriceInput').addEventListener('input', runPriceAudit);
+        document.getElementById('quantityInput').addEventListener('input', runPriceAudit);
+        document.getElementById('marketSelect').addEventListener('change', () => {
+          try { localStorage.setItem('heritage_market_context', document.getElementById('marketSelect').value); } catch (err) {}
+          runPriceAudit();
+        });
+        const savedMarket = (() => { try { return localStorage.getItem('heritage_market_context'); } catch (e) { return null; } })();
+        if (savedMarket && Array.from(document.getElementById('marketSelect').options).some(o => o.value === savedMarket)) {
+          document.getElementById('marketSelect').value = savedMarket;
+        }
         document.getElementById('runAuditBtn').addEventListener('click', () => {
           runPriceAudit();
+          saveAuditSnapshot();
           HeritageApp.showToast('Fair-price market audit updated.', 'info');
         });
+        document.getElementById('copyAuditBtn').addEventListener('click', copyAuditSummary);
         document.getElementById('simulateScanBtn').addEventListener('click', simulateScan);
 
         updateMaterialOptions();
@@ -330,38 +371,53 @@
         }
       }
 
+      let lastAuditSummary = '';
+
       function runPriceAudit() {
         if (!selectedItem) return;
 
         const matKey = document.getElementById('materialSelect').value;
         const rawQuoted = parseFloat(document.getElementById('quotedPriceInput').value);
-        const quoted = Number.isFinite(rawQuoted) && rawQuoted >= 0 ? rawQuoted : 0;
+        const quotedPerUnit = Number.isFinite(rawQuoted) && rawQuoted >= 0 ? rawQuoted : 0;
+        const qty = Math.max(1, parseInt(document.getElementById('quantityInput').value, 10) || 1);
+        const marketMult = parseFloat(document.getElementById('marketSelect').value) || 1;
 
         let minFair = selectedItem.typical_fair_min;
         let maxFair = selectedItem.typical_fair_max;
-
         if (selectedItem.material_variants && selectedItem.material_variants[matKey]) {
           minFair = selectedItem.material_variants[matKey].min;
           maxFair = selectedItem.material_variants[matKey].max;
         }
 
-        document.getElementById('itemCategoryText').textContent = `${selectedItem.category} • ${matKey || 'Standard'}`;
+        // Adjust baseline by buying context
+        minFair = Math.round(minFair * marketMult);
+        maxFair = Math.round(maxFair * marketMult);
+        const quoted = Math.round(quotedPerUnit * qty);
+        const fairMaxTotal = maxFair * qty;
+        const fairMinTotal = minFair * qty;
+
+        document.getElementById('itemCategoryText').textContent = `${selectedItem.category} • ${matKey || 'Standard'} • Qty ${qty}`;
         document.getElementById('fairRangeText').textContent = `₹${minFair.toLocaleString()} - ₹${maxFair.toLocaleString()}`;
         document.getElementById('vendorQuoteText').textContent = `₹${quoted.toLocaleString()}`;
+        document.getElementById('fairTotalText').textContent = `₹${fairMaxTotal.toLocaleString()}`;
 
-        const avgFair = Math.max(1, (minFair + maxFair) / 2);
+        const overpay = Math.max(0, quoted - fairMaxTotal);
+        const savingsEl = document.getElementById('savingsText');
+        savingsEl.textContent = overpay > 0 ? `₹${overpay.toLocaleString()} over fair max` : 'Within fair range';
+        savingsEl.className = overpay > 0 ? 'text-sm font-bold text-rose-300 font-mono' : 'text-sm font-bold text-emerald-300 font-mono';
+
+        const avgFair = Math.max(1, ((minFair + maxFair) / 2) * qty);
         const markupRatio = (quoted - avgFair) / avgFair;
 
         const riskBadge = document.getElementById('scamRiskBadge');
         const gaugeBar = document.getElementById('riskGaugeBar');
-
-        const riskPct = Math.min(100, Math.max(6, (quoted / (maxFair * 2.4)) * 100));
+        const riskPct = Math.min(100, Math.max(6, (quoted / Math.max(1, fairMaxTotal * 2.4)) * 100));
         gaugeBar.style.width = `${riskPct}%`;
 
         if (quoted === 0) {
           riskBadge.textContent = 'ℹ️ Enter Vendor Quote';
           riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold font-mono bg-slate-800 text-slate-300 border border-slate-700';
-        } else if (quoted <= maxFair) {
+        } else if (quoted <= fairMaxTotal) {
           riskBadge.textContent = '🟢 Fair Market Price (Good Deal)';
           riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
         } else if (markupRatio <= 0.8) {
@@ -373,19 +429,61 @@
         }
 
         const counterOffer = Math.round(minFair + (maxFair - minFair) * 0.25);
-        document.getElementById('counterOfferText').textContent = `Offer ₹${counterOffer.toLocaleString()} (Walkaway limit: ₹${maxFair.toLocaleString()})`;
+        document.getElementById('counterOfferText').textContent = `Offer ₹${(counterOffer * qty).toLocaleString()} (Walkaway: ₹${fairMaxTotal.toLocaleString()})`;
 
-        const matEst = Math.round(avgFair * 0.35);
-        const laborEst = Math.round(avgFair * 0.45);
-        const profitEst = Math.round(avgFair - matEst - laborEst);
-        const unjustMarkup = Math.max(0, Math.round(quoted - maxFair));
+        const avgUnit = Math.max(1, (minFair + maxFair) / 2);
+        const matEst = Math.round(avgUnit * 0.35) * qty;
+        const laborEst = Math.round(avgUnit * 0.45) * qty;
+        const profitEst = Math.max(0, Math.round(avgUnit * qty) - matEst - laborEst);
+        const unjustMarkup = Math.max(0, quoted - fairMaxTotal);
 
         document.getElementById('matCostText').textContent = `₹${matEst.toLocaleString()}`;
         document.getElementById('laborCostText').textContent = `₹${laborEst.toLocaleString()}`;
         document.getElementById('profitCostText').textContent = `₹${profitEst.toLocaleString()}`;
         document.getElementById('markupCostText').textContent = `₹${unjustMarkup.toLocaleString()}`;
 
+        lastAuditSummary = [
+          `Heritage AI Fair-Price Audit`,
+          `Item: ${selectedItem.name}`,
+          `Material: ${matKey || 'Standard'}`,
+          `Qty: ${qty}`,
+          `Fair range (per unit): ₹${minFair} - ₹${maxFair}`,
+          `Quoted total: ₹${quoted}`,
+          `Fair max total: ₹${fairMaxTotal}`,
+          `Suggested offer: ₹${counterOffer * qty}`,
+          overpay > 0 ? `Overpay: ₹${overpay}` : 'Price is within fair range.'
+        ].join('\n');
+
         renderBargainPhrases(selectedItem.bargain_phrases || []);
+      }
+
+      async function copyAuditSummary() {
+        if (!lastAuditSummary) runPriceAudit();
+        try {
+          await navigator.clipboard.writeText(lastAuditSummary);
+          HeritageApp.showToast('Audit summary copied.', 'success');
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = lastAuditSummary;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); HeritageApp.showToast('Audit summary copied.', 'success'); }
+          catch (e) { HeritageApp.showToast('Could not copy summary.', 'warning'); }
+          document.body.removeChild(ta);
+        }
+      }
+
+      function saveAuditSnapshot() {
+        if (!selectedItem) return;
+        try {
+          const key = 'heritage_audit_history';
+          const history = JSON.parse(localStorage.getItem(key) || '[]');
+          history.unshift({ id: Date.now(), item: selectedItem.name, summary: lastAuditSummary });
+          if (history.length > 20) history.length = 20;
+          localStorage.setItem(key, JSON.stringify(history));
+        } catch (err) {}
       }
 
       function renderBargainPhrases(phrases) {
