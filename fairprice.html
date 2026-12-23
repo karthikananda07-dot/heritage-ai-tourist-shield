@@ -252,17 +252,23 @@
           select.appendChild(opt);
         });
 
-        selectedItem = database.souvenirs[0];
+        const savedId = (() => { try { return localStorage.getItem('heritage_selected_souvenir'); } catch (e) { return null; } })();
+        selectedItem = database.souvenirs.find((i) => i.id === savedId) || database.souvenirs[0];
+        select.value = selectedItem.id;
         document.getElementById('quotedPriceInput').value = selectedItem.tourist_trap_price;
 
         select.addEventListener('change', (e) => {
           selectedItem = database.souvenirs.find((i) => i.id === e.target.value) || database.souvenirs[0];
+          try { localStorage.setItem('heritage_selected_souvenir', selectedItem.id); } catch (err) {}
           document.getElementById('quotedPriceInput').value = selectedItem.tourist_trap_price;
           updateMaterialOptions();
           runPriceAudit();
         });
 
-        document.getElementById('materialSelect').addEventListener('change', runPriceAudit);
+        document.getElementById('materialSelect').addEventListener('change', () => {
+          try { localStorage.setItem('heritage_selected_material_' + selectedItem.id, document.getElementById('materialSelect').value); } catch (err) {}
+          runPriceAudit();
+        });
         document.getElementById('quotedPriceInput').addEventListener('input', runPriceAudit);
         document.getElementById('runAuditBtn').addEventListener('click', () => {
           runPriceAudit();
@@ -310,12 +316,18 @@
         matSelect.innerHTML = '';
         if (!selectedItem || !selectedItem.material_variants) return;
 
-        Object.keys(selectedItem.material_variants).forEach((key) => {
+        const keys = Object.keys(selectedItem.material_variants);
+        keys.forEach((key) => {
           const opt = document.createElement('option');
           opt.value = key;
           opt.textContent = key;
           matSelect.appendChild(opt);
         });
+
+        const saved = (() => { try { return localStorage.getItem('heritage_selected_material_' + selectedItem.id); } catch (e) { return null; } })();
+        if (saved && keys.includes(saved)) {
+          matSelect.value = saved;
+        }
       }
 
       function runPriceAudit() {

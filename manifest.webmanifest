@@ -1,8 +1,10 @@
 {
+  "id": "./",
   "name": "Heritage AI: Offline Reconstruction & Tourist Shield",
   "short_name": "Heritage AI",
   "description": "Offline-first 3D monument reconstruction, ancient script OCR, souvenir fair-price audit, and spatial audio time machine.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#020617",
@@ -10,7 +12,8 @@
     {
       "src": "./assets/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -28,7 +28,9 @@
           { year: '1818 AD', title: 'British Rediscovery', desc: 'General Taylor finds ruins overgrown by jungle, damaged by treasure hunters.' },
           { year: '2026 AD', title: 'AI Restored Digital Twin', desc: '3D volumetric restoration with acoustic frequency mapping.' }
         ],
-        materials: ['Sandstone', 'Brick Core', 'Lime Plaster', 'Bronze Umbrella Finials']
+        materials: ['Sandstone', 'Brick Core', 'Lime Plaster', 'Bronze Umbrella Finials'],
+        threats: ['Acid Rain', 'Bio-vegetation root stress', 'Micro-cracking from seismic tremor'],
+        coordinates: { lat: 23.4793, lng: 77.7397 }
       },
       {
         id: 'konark-sun-temple',
@@ -47,7 +49,9 @@
           { year: '1903 AD', title: 'Sand Infill', desc: 'British administration fills Jagamohana with sand to prevent total collapse.' },
           { year: '2026 AD', title: 'Full Volumetric AI Reconstruction', desc: 'Virtual skyward Vimana replacement based on palm-leaf architectural manuscripts.' }
         ],
-        materials: ['Khondalite Stone', 'Chlorite Relief Sculptures', 'Iron Beams']
+        materials: ['Khondalite Stone', 'Chlorite Relief Sculptures', 'Iron Beams'],
+        threats: ['Saline sea air corrosion', 'Sandstone exfoliation', 'Groundwater seepage'],
+        coordinates: { lat: 19.8876, lng: 86.0945 }
       },
       {
         id: 'hampi-stone-chariot',
@@ -66,7 +70,9 @@
           { year: '1986 AD', title: 'UNESCO World Heritage Status', desc: 'Global preservation effort begins for 4,100 hectares of Hampi monuments.' },
           { year: '2026 AD', title: 'Resonance & 3D Spatial Twin', desc: 'Acoustic modeling of musical pillar harmonics.' }
         ],
-        materials: ['Granite', 'Stucco', 'Burnt Brick Spire', 'Pigmented Plaster']
+        materials: ['Granite', 'Stucco', 'Burnt Brick Spire', 'Pigmented Plaster'],
+        threats: ['Tourist physical contact vibration', 'Thermal expansion shock', 'Monsoon runoff stress'],
+        coordinates: { lat: 15.335, lng: 76.46 }
       },
       {
         id: 'ajanta-cave-1',
@@ -85,7 +91,9 @@
           { year: '1920 AD', title: 'Shellac Varnish Application', desc: 'Early restoration attempts inadvertently darken original pigments.' },
           { year: '2026 AD', title: 'Multispectral AI Pigment Retrieval', desc: 'Non-destructive digital restoration of lost mineral layers.' }
         ],
-        materials: ['Basalt Rock', 'Clay & Cow Dung Plaster', 'Lapis Lazuli', 'Malachite', 'Red Ochre']
+        materials: ['Basalt Rock', 'Clay & Cow Dung Plaster', 'Lapis Lazuli', 'Malachite', 'Red Ochre'],
+        threats: ['Relative humidity fluctuation', 'Microbial biofilm', 'Varnish oxidation'],
+        coordinates: { lat: 20.5519, lng: 75.7033 }
       }
     ],
     translations: [

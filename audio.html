@@ -249,10 +249,13 @@
           select.appendChild(opt);
         });
 
-        selectedAudioLayer = database.audio_layers[0];
+        const savedId = (() => { try { return localStorage.getItem('heritage_selected_audio'); } catch (e) { return null; } })();
+        selectedAudioLayer = database.audio_layers.find((a) => a.monument_id === savedId) || database.audio_layers[0];
+        select.value = selectedAudioLayer.monument_id;
 
         select.addEventListener('change', (e) => {
           selectedAudioLayer = database.audio_layers.find((a) => a.monument_id === e.target.value) || database.audio_layers[0];
+          try { localStorage.setItem('heritage_selected_audio', selectedAudioLayer.monument_id); } catch (err) {}
           updateAudioProfileDetails();
           if (isPlaying) {
             updateSynthParameters();
