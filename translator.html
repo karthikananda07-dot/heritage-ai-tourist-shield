@@ -271,16 +271,28 @@
           select.appendChild(opt);
         });
 
-        selectedTranslation = database.translations[0];
+        const savedId = (() => { try { return localStorage.getItem('heritage_selected_inscription'); } catch (e) { return null; } })();
+        selectedTranslation = database.translations.find((t) => t.id === savedId) || database.translations[0];
+        select.value = selectedTranslation.id;
+
+        const langSelect = document.getElementById('targetLangSelect');
+        const savedLang = (() => { try { return localStorage.getItem('heritage_target_lang'); } catch (e) { return null; } })();
+        if (savedLang && Array.from(langSelect.options).some((o) => o.value === savedLang)) {
+          langSelect.value = savedLang;
+        }
 
         select.addEventListener('change', (e) => {
           selectedTranslation = database.translations.find((t) => t.id === e.target.value) || database.translations[0];
+          try { localStorage.setItem('heritage_selected_inscription', selectedTranslation.id); } catch (err) {}
           clearPendingOCR();
           drawCanvasBackdrop();
           renderTranslationResult();
         });
 
-        document.getElementById('targetLangSelect').addEventListener('change', renderTranslationResult);
+        langSelect.addEventListener('change', () => {
+          try { localStorage.setItem('heritage_target_lang', langSelect.value); } catch (err) {}
+          renderTranslationResult();
+        });
         document.getElementById('extractTranslateBtn').addEventListener('click', triggerNeuralOCR);
         document.getElementById('speakBtn').addEventListener('click', speakTranslation);
         document.getElementById('saveLogbookBtn').addEventListener('click', saveToLogbook);
@@ -494,6 +506,7 @@
 
         const logs = readLogs();
         logs.unshift(logEntry);
+        if (logs.length > 50) logs.length = 50;
         if (writeLogs(logs)) {
           updateLogbookBadge();
           HeritageApp.showToast('Saved inscription translation to offline logbook.', 'success');

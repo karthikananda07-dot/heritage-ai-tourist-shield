@@ -77,6 +77,9 @@
       </nav>
 
       <div class="flex items-center space-x-2">
+        <button id="webxrBtn" type="button" class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/50 transition items-center space-x-1">
+          <span>🥽</span> <span id="webxrText">Enter WebXR AR</span>
+        </button>
         <button id="arCamToggleBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600/50 transition flex items-center space-x-1">
           <span id="camIcon">📷</span> <span id="camText">Enable AR Live Cam</span>
         </button>
@@ -204,6 +207,15 @@
           <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Authentic Materials</h3>
           <div id="materialsContainer" class="flex flex-wrap gap-1.5"></div>
         </div>
+
+        <div class="border-t border-slate-800 pt-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-rose-300">Conservation Threats</h3>
+            <a id="mapLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-300 hover:text-indigo-200 underline underline-offset-2">Open in Maps ↗</a>
+          </div>
+          <ul id="threatsContainer" class="space-y-1 text-[11px] text-slate-300"></ul>
+          <p id="coordinatesText" class="mt-2 text-[10px] font-mono text-slate-500"></p>
+        </div>
       </div>
 
       <div class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col space-y-3">
@@ -245,6 +257,7 @@
       let webcamStream = null;
       let isDragging = false;
       let previousPointer = { x: 0, y: 0 };
+      let xrSession = null;
 
       async function bootstrap() {
         HeritageApp.registerServiceWorker();
@@ -252,6 +265,24 @@
         initUI();
         initThreeJS();
         updateMonumentView();
+      }
+
+      function getInitialMonumentId() {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get('monument');
+        if (fromUrl && database.monuments.some((m) => m.id === fromUrl)) return fromUrl;
+        try {
+          const saved = localStorage.getItem('heritage_selected_monument');
+          if (saved && database.monuments.some((m) => m.id === saved)) return saved;
+        } catch (err) {}
+        return database.monuments[0].id;
+      }
+
+      function persistMonumentSelection(id) {
+        try { localStorage.setItem('heritage_selected_monument', id); } catch (err) {}
+        const url = new URL(window.location.href);
+        url.searchParams.set('monument', id);
+        window.history.replaceState({}, '', url);
       }
 
       function initUI() {
@@ -264,10 +295,14 @@
           select.appendChild(opt);
         });
 
-        selectedMonument = database.monuments[0];
+        const initialId = getInitialMonumentId();
+        selectedMonument = database.monuments.find((m) => m.id === initialId) || database.monuments[0];
+        select.value = selectedMonument.id;
+        persistMonumentSelection(selectedMonument.id);
 
         select.addEventListener('change', (e) => {
           selectedMonument = database.monuments.find((m) => m.id === e.target.value) || database.monuments[0];
+          persistMonumentSelection(selectedMonument.id);
           updateMonumentView();
           if (scene) {
             buildProceduralMonument(selectedMonument.id);
@@ -283,6 +318,7 @@
         document.getElementById('zoomInBtn').addEventListener('click', () => adjustZoom(-1.5));
         document.getElementById('zoomOutBtn').addEventListener('click', () => adjustZoom(1.5));
         document.getElementById('arCamToggleBtn').addEventListener('click', toggleARCamera);
+        document.getElementById('webxrBtn').addEventListener('click', toggleWebXR);
       }
 
       function updateMonumentView() {
@@ -301,6 +337,28 @@
           badge.textContent = mat;
           matContainer.appendChild(badge);
         });
+
+        const threatsContainer = document.getElementById('threatsContainer');
+        threatsContainer.innerHTML = '';
+        (selectedMonument.threats || ['No documented threats']).forEach((threat) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-1.5';
+          li.innerHTML = `<span class="text-rose-400 mt-0.5">•</span><span>${threat}</span>`;
+          threatsContainer.appendChild(li);
+        });
+
+        const coords = selectedMonument.coordinates;
+        const mapLink = document.getElementById('mapLink');
+        const coordsText = document.getElementById('coordinatesText');
+        if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number') {
+          mapLink.href = `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`;
+          mapLink.classList.remove('pointer-events-none', 'opacity-50');
+          coordsText.textContent = `Lat ${coords.lat.toFixed(4)} · Lng ${coords.lng.toFixed(4)}`;
+        } else {
+          mapLink.href = '#';
+          mapLink.classList.add('pointer-events-none', 'opacity-50');
+          coordsText.textContent = 'Coordinates unavailable';
+        }
 
         const timeline = document.getElementById('timelineContainer');
         timeline.innerHTML = '';
@@ -343,6 +401,71 @@
 
         if (currentMeshGroup) {
           morphMonumentMaterials(val / 100);
+        }
+      }
+
+      async function setupWebXR() {
+        const btn = document.getElementById('webxrBtn');
+        if (!navigator.xr || !navigator.xr.isSessionSupported) return;
+        try {
+          const supported = await navigator.xr.isSessionSupported('immersive-ar');
+          if (supported) {
+            btn.classList.remove('hidden');
+            btn.classList.add('flex');
+          }
+        } catch (err) {
+          // WebXR not available
+        }
+      }
+
+      async function toggleWebXR() {
+        if (!navigator.xr || !renderer) {
+          HeritageApp.showToast('WebXR is not available on this device/browser.', 'warning');
+          return;
+        }
+
+        if (xrSession) {
+          try { await xrSession.end(); } catch (err) {}
+          return;
+        }
+
+        try {
+          const session = await navigator.xr.requestSession('immersive-ar', {
+            optionalFeatures: ['local-floor', 'dom-overlay', 'bounded-floor'],
+            domOverlay: { root: document.body }
+          });
+          xrSession = session;
+          renderer.xr.enabled = true;
+          renderer.setClearColor(0x000000, 0);
+          await renderer.xr.setReferenceSpaceType('local-floor').catch(() => renderer.xr.setReferenceSpaceType('local'));
+          await renderer.xr.setSession(session);
+          document.getElementById('webxrText').textContent = 'Exit WebXR AR';
+
+          // Position model in front of user
+          if (currentMeshGroup) {
+            currentMeshGroup.position.set(0, 0, -2.5);
+            currentMeshGroup.scale.set(0.35, 0.35, 0.35);
+          }
+          if (particleSystem) particleSystem.visible = false;
+
+          session.addEventListener('end', () => {
+            xrSession = null;
+            renderer.xr.enabled = false;
+            renderer.setClearColor(isARActive ? 0x000000 : 0x030712, isARActive ? 0.35 : 1);
+            document.getElementById('webxrText').textContent = 'Enter WebXR AR';
+            if (currentMeshGroup) {
+              currentMeshGroup.position.set(0, 0, 0);
+              currentMeshGroup.scale.set(1, 1, 1);
+              currentMeshGroup.rotation.x = 0;
+            }
+            if (particleSystem) particleSystem.visible = true;
+            resetCamera();
+          });
+
+          HeritageApp.showToast('WebXR AR session started. Move your device to view the monument.', 'success');
+        } catch (err) {
+          xrSession = null;
+          HeritageApp.showToast('Could not start WebXR AR: ' + (err.message || 'unsupported'), 'warning');
         }
       }
 
@@ -396,8 +519,8 @@
 
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-        camera.position.set(0, 4.5, 13);
-        camera.lookAt(0, 1.5, 0);
+        camera.position.set(0, 5.5, 15);
+        camera.lookAt(0, 2.5, 0);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(width, height);
@@ -428,17 +551,17 @@
           renderer.setSize(w, h);
         });
 
-        function animate() {
-          requestAnimationFrame(animate);
-          if (currentMeshGroup && !isDragging) {
+        renderer.setAnimationLoop(() => {
+          if (currentMeshGroup && !isDragging && !(renderer.xr && renderer.xr.isPresenting)) {
             currentMeshGroup.rotation.y += 0.003;
           }
           if (particleSystem) {
             particleSystem.rotation.y += 0.0008;
           }
           renderer.render(scene, camera);
-        }
-        animate();
+        });
+
+        setupWebXR();
       }
 
       function setupLighting() {
@@ -527,9 +650,15 @@
         if (monumentId === 'sanchi-stupa') buildSanchiMesh(currentMeshGroup);
         else if (monumentId === 'konark-sun-temple') buildKonarkMesh(currentMeshGroup);
         else if (monumentId === 'hampi-stone-chariot') buildHampiMesh(currentMeshGroup);
+        else if (monumentId === 'taj-mahal') buildTajMesh(currentMeshGroup);
+        else if (monumentId === 'qutub-minar') buildQutubMesh(currentMeshGroup);
         else buildAjantaMesh(currentMeshGroup);
 
         scene.add(currentMeshGroup);
+        if (xrSession) {
+          currentMeshGroup.position.set(0, 0, -2.5);
+          currentMeshGroup.scale.set(0.35, 0.35, 0.35);
+        }
         const sliderVal = parseInt(document.getElementById('eraSlider').value, 10) || 0;
         morphMonumentMaterials(sliderVal / 100);
       }
@@ -651,6 +780,113 @@
         });
       }
 
+      function buildTajMesh(group) {
+        const platform = new THREE.Mesh(
+          new THREE.BoxGeometry(8.5, 0.5, 8.5),
+          new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.7 })
+        );
+        platform.position.y = 0.25;
+        group.add(platform);
+
+        const base = new THREE.Mesh(
+          new THREE.BoxGeometry(5.2, 1.2, 5.2),
+          new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.5 })
+        );
+        base.position.y = 1.1;
+        group.add(base);
+
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(3.6, 2.2, 3.6),
+          new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.35 })
+        );
+        body.position.y = 2.8;
+        body.name = 'morphDome';
+        group.add(body);
+
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(1.7, 28, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.1 })
+        );
+        dome.position.y = 3.9;
+        dome.name = 'morphDome';
+        group.add(dome);
+
+        const finial = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.12, 0.9, 12),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7, roughness: 0.2 })
+        );
+        finial.position.y = 6.0;
+        finial.name = 'morphGoldPart';
+        group.add(finial);
+
+        const minaretMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.5 });
+        [[-3.6, -3.6], [3.6, -3.6], [-3.6, 3.6], [3.6, 3.6]].forEach(([x, z]) => {
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 4.2, 12), minaretMat);
+          shaft.position.set(x, 2.35, z);
+          group.add(shaft);
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2), minaretMat);
+          cap.position.set(x, 4.45, z);
+          group.add(cap);
+          const top = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.5, 10), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5 }));
+          top.position.set(x, 4.9, z);
+          top.name = 'morphGoldPart';
+          group.add(top);
+        });
+
+        // Garden pool
+        const pool = new THREE.Mesh(
+          new THREE.BoxGeometry(1.0, 0.05, 3.2),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.7 })
+        );
+        pool.position.set(0, 0.53, 2.2);
+        pool.name = 'morphFresco';
+        group.add(pool);
+      }
+
+      function buildQutubMesh(group) {
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.8, 2.1, 0.8, 24),
+          new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 })
+        );
+        base.position.y = 0.4;
+        group.add(base);
+
+        const tiers = [
+          { rTop: 1.35, rBot: 1.7, h: 2.2, y: 1.9, color: 0xb45309 },
+          { rTop: 1.05, rBot: 1.35, h: 1.8, y: 3.9, color: 0xc2410c },
+          { rTop: 0.82, rBot: 1.05, h: 1.5, y: 5.55, color: 0xd6d3d1 },
+          { rTop: 0.62, rBot: 0.82, h: 1.2, y: 6.9, color: 0xb45309 },
+          { rTop: 0.45, rBot: 0.62, h: 1.0, y: 8.0, color: 0xe7e5e4 }
+        ];
+
+        tiers.forEach((t, i) => {
+          const seg = new THREE.Mesh(
+            new THREE.CylinderGeometry(t.rTop, t.rBot, t.h, 20),
+            new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.7 })
+          );
+          seg.position.y = t.y;
+          if (i === 0) seg.name = 'morphDome';
+          group.add(seg);
+
+          const balcony = new THREE.Mesh(
+            new THREE.TorusGeometry(t.rTop + 0.12, 0.08, 10, 28),
+            new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.6 })
+          );
+          balcony.rotation.x = Math.PI / 2;
+          balcony.position.y = t.y + t.h / 2;
+          balcony.name = 'morphGoldPart';
+          group.add(balcony);
+        });
+
+        const crown = new THREE.Mesh(
+          new THREE.ConeGeometry(0.55, 0.9, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.4, roughness: 0.3, transparent: true, opacity: 0.25 })
+        );
+        crown.position.y = 8.95;
+        crown.name = 'morphSpire';
+        group.add(crown);
+      }
+
       function buildAjantaMesh(group) {
         const caveMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
         const wallBack = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 0.5), caveMat);
@@ -765,13 +1001,13 @@
 
       function adjustZoom(delta) {
         if (!camera) return;
-        camera.position.z = Math.max(5, Math.min(25, camera.position.z + delta));
+        camera.position.z = Math.max(6, Math.min(30, camera.position.z + delta));
       }
 
       function resetCamera() {
         if (!camera) return;
-        camera.position.set(0, 4.5, 13);
-        camera.lookAt(0, 1.5, 0);
+        camera.position.set(0, 5.5, 15);
+        camera.lookAt(0, 2.5, 0);
         if (currentMeshGroup) {
           currentMeshGroup.rotation.set(0, 0, 0);
         }
